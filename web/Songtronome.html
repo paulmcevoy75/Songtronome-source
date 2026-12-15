@@ -879,6 +879,10 @@ label[for=spRampOn],label[for=mRampOn],#spRampBox,#mRampBox{display:none!importa
 .gswr{margin-bottom:-4px}
 .gswr input:disabled{opacity:.35}
 
+
+/* Computer screens: tabs wrap instead of hiding off the edge, and the page uses more width */
+@media (hover:hover) and (pointer:fine){.tablist{flex-wrap:wrap;overflow-x:visible}.tablist.more{-webkit-mask-image:none;mask-image:none}}
+@media (min-width:1100px){.wrap{max-width:1160px}#panePlay,#paneSongs,#paneEdit{max-width:none}}
 </style>
 
 <div class="wrap">
@@ -1106,12 +1110,12 @@ label[for=spRampOn],label[for=mRampOn],#spRampBox,#mRampBox{display:none!importa
         <div class="gmenus"><button class="chip" id="gGrooves" aria-expanded="false">Grooves</button><button class="chip" id="gLoadSong" aria-expanded="false">Songs</button><button class="chip" id="gIntl" aria-expanded="false">International</button></div>
         <div class="gload" id="gGroovesBox" hidden>
           <label class="wf"><span>Groove</span><select id="gPreset"></select></label>
-          <p class="wnote">Presets, the drum grooves from the Songtronome player, and your Machine patterns. Choosing one brings it in right away.</p>
+          <p class="wnote">Drum-kit grooves by style, and your Machine patterns. Choosing one brings it in right away; the menu stays open so you can try another. Latin and Afro grooves are under International.</p>
         </div>
         <div class="gload" id="gIntlBox" hidden>
           <label class="wf"><span>Style</span><select id="gIntlStyle"></select></label>
           <label class="wf"><span>Rhythm</span><select id="gIntlSel"></select></label>
-          <p class="wnote">Choosing a rhythm brings it in with its own instruments and tempo, as the International tab plays it. Undo is right there if you change your mind.</p>
+          <p class="wnote">Choosing a rhythm brings it in with its own instruments and tempo, as the International tab plays it. The menu stays open so you can try others from the same style.</p>
         </div>
         <div class="grow2" id="gWorldRow" hidden><button class="chip go" id="gFromWorld">From International</button><span class="wnote" id="gWorldNote"></span></div>
         <div class="gload" id="gLoadBox" hidden>
@@ -5774,11 +5778,13 @@ $('gFromWorld').onclick = () => { gUseGroove(gFromWorldNow(), `Brought in ${gWor
 $('gWorldRow').addEventListener('click', e => { if (!e.target.closest('#gWUndo') || !gWUndo) return;
   state.gt = gWUndo; gWUndo = null; gOK.delete(state.gt); G(); gSel = null; gLoop = null; save(); gRender(); gReplan(); $('gWorldNote').textContent = ''; gPaintWorld(); });
 function gGroovesPaint(){
-  const dm = DM().patterns;
+  const dm = DM().patterns, P = id => [id, G_PRESETS[id].name], D = id => { const n = DRUMS.find(d => d.id === id).name; return ['d:' + id, n.endsWith(')') ? n.slice(0, -1) + ', Songtronome player)' : n + ' (Songtronome player)']; };
+  const groups = [['Rock and pop', [P('rock'), D('rock'), D('ballad')]], ['Funk and hip-hop', [P('funk'), D('funk'), P('hiphop')]],
+    ['Jazz and blues', [P('jazz'), D('swing'), P('shuffle'), P('five')]], ['Reggae', [P('reggae')]],
+    ['Odd and mixed meters', [P('seven'), D('odd'), P('mixed'), P('crazy')]], ['Other', [P('click')]]];
   $('gPreset').innerHTML = '<option value="">Choose a groove…</option>'
-    + `<optgroup label="Grooves">${Object.entries(G_PRESETS).map(([id, p]) => `<option value="${id}">${p.name}</option>`).join('')}</optgroup>`
-    + `<optgroup label="Drum grooves (Songtronome player)">${DRUMS.filter(d => d.id !== 'off').map(d => `<option value="d:${d.id}">${esc(d.name)}</option>`).join('')}</optgroup>`
-    + (dm.length ? `<optgroup label="Machine patterns">${dm.map((p, i) => `<option value="m:${i}">${esc(p.name)}</option>`).join('')}</optgroup>` : '');
+    + groups.map(([lab, its]) => `<optgroup label="${lab}">${its.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</optgroup>`).join('')
+    + (dm.length ? `<optgroup label="Your Machine patterns">${dm.map((p, i) => `<option value="m:${i}">${esc(p.name)}</option>`).join('')}</optgroup>` : '');
   $('gPreset').value = '';
 }
 // a drum groove of the Songtronome player, two bars of 4/4 (7/8 for the odd-meter one), as rings
@@ -5800,7 +5806,7 @@ function gFromMachine(p){ if (!p || p.sub > 8) return null;
 $('gPreset').onchange = e => { const v = e.target.value; if (!v) return; const name = e.target.selectedOptions[0]?.textContent || '';
   const ng = v.startsWith('d:') ? gFromDrums(v.slice(2)) : v.startsWith('m:') ? gFromMachine(DM().patterns[+v.slice(2)]) : gFromPreset(v);
   if (!ng){ $('gWorldNote').textContent = `${name} uses more than 8 steps per beat, which the circle can't show.`; $('gWorldRow').hidden = false; return; }
-  gUseGroove(ng, `Brought in ${name}.`); $('gWorldRow').hidden = false; gMenu(''); };
+  gUseGroove(ng, `Brought in ${name}.`); $('gWorldRow').hidden = false; e.target.value = v; };
 /* Clear all empties every ring but keeps the instruments, meter, swing and tempo; it can be undone until the next change */
 function gPaintClear(){ $('gClear').textContent = gUndo ? 'Undo clear' : 'Clear all'; $('gClearNote').textContent = gUndo ? 'Every ring is empty — tap a slot to start' : ''; }
 $('gClear').onclick = () => {
@@ -5849,7 +5855,10 @@ function gFromWorldItem(mode, id){
     return gFromPlan(mode);
   } finally { const k = JSON.parse(keep); w.mode = k.mode; w[mode] = k.sub; w.bpm[mode] = k.bpm; }
 }
-function gIntlPaint(){ const mode = $('gIntlStyle').value; $('gIntlSel').innerHTML = gIntlItems(mode).map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
+const G_INTL_KIT = {brazil: [['k:bossa', 'Bossa nova (drum kit)'], ['k:d:bossa', 'Bossa nova (drum kit, Songtronome player)'], ['k:d:samba', 'Samba (drum kit, Songtronome player)']],
+  cuba: [['k:d:afro', 'Afro-Cuban (drum kit, Songtronome player)'], ['k:afro68', 'Afro 6/8 (drum kit)']]};
+function gIntlPaint(){ const mode = $('gIntlStyle').value, opt = ([v, n]) => `<option value="${v}">${esc(n)}</option>`;
+  $('gIntlSel').innerHTML = gIntlItems(mode).map(opt).join('') + (G_INTL_KIT[mode] ? `<optgroup label="On a drum kit">${G_INTL_KIT[mode].map(opt).join('')}</optgroup>` : '');
   const cur = W().mode === mode ? (GRID(mode) ? gGroove(mode).id : W()[mode][G_INTL_KEY[mode]]) : ''; if (cur) $('gIntlSel').value = cur; }
 function gMenu(which){ for (const [b, box] of [['gGrooves', 'gGroovesBox'], ['gLoadSong', 'gLoadBox'], ['gIntl', 'gIntlBox']]){ const on = b === which && $(box).hidden; $(box).hidden = !on; $(b).setAttribute('aria-expanded', on); } }
 $('gGrooves').onclick = () => { gMenu('gGrooves'); if (!$('gGroovesBox').hidden) gGroovesPaint(); };
@@ -5859,7 +5868,8 @@ $('gIntl').onclick = () => { gMenu('gIntl'); const box = $('gIntlBox'); if (box.
   $('gIntlSel').insertAdjacentHTML('afterbegin', '<option value="" selected>Choose a rhythm…</option>'); $('gIntlSel').value = ''; };
 $('gIntlStyle').onchange = () => { gIntlPaint(); $('gIntlSel').insertAdjacentHTML('afterbegin', '<option value="" selected>Choose a rhythm…</option>'); $('gIntlSel').value = ''; };
 $('gIntlSel').onchange = () => { if (!$('gIntlSel').value) return; const mode = $('gIntlStyle').value, id = $('gIntlSel').value, name = $('gIntlSel').selectedOptions[0]?.textContent || '';
-  if (gUseGroove(gFromWorldItem(mode, id), `Brought in ${name}.`)){ G().src = name; gBarEdit = false; gRenderSide(); gMenu(''); gPaintWorld(); }
+  const kit = id.startsWith('k:') ? id.slice(2) : '', ng = kit ? (kit.startsWith('d:') ? gFromDrums(kit.slice(2)) : gFromPreset(kit)) : gFromWorldItem(mode, id);
+  if (gUseGroove(ng, `Brought in ${name}.`)){ G().src = name; gBarEdit = false; gRenderSide(); gPaintWorld(); $('gIntlSel').value = id; }
   else $('gWorldNote').textContent = `Couldn't bring in ${name}.`; };
 function gLoadBars(song){ const out = []; for (const b of song.blocks) for (let i = 0; i < b.c; i++) out.push({n: b.n, d: b.d}); return out; }
 function gLoadPaint(){
