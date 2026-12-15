@@ -883,6 +883,36 @@ label[for=spRampOn],label[for=mRampOn],#spRampBox,#mRampBox{display:none!importa
 /* Computer screens: tabs wrap instead of hiding off the edge, and the page uses more width */
 @media (hover:hover) and (pointer:fine){.tablist{flex-wrap:wrap;overflow-x:visible}.tablist.more{-webkit-mask-image:none;mask-image:none}}
 @media (min-width:1100px){.wrap{max-width:1160px}#panePlay,#paneSongs,#paneEdit{max-width:none}}
+
+/* GrooveTronome: circle top left; controls at the top of the right column: tempo slider (twice the volume's length) beside the volume, Play under the volume */
+#paneGroove.gfull .gbar{display:contents}
+#paneGroove:not(.gfull) .gbar{display:grid;grid-template-columns:auto 2fr auto 1fr;grid-template-areas:"bpm bpm tap tap" "dn sl up vol" "trn trn trn play" "cr cr cr play";align-items:center;column-gap:8px;row-gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#paneGroove:not(.gfull) .gbar>.gtop,#paneGroove:not(.gfull) .gbar>.gtctl,#paneGroove:not(.gfull) .gbar>.trrow{display:contents}
+#paneGroove:not(.gfull) .gbar .tempo{grid-area:bpm}
+#paneGroove:not(.gfull) .gbar #gDown{grid-area:dn}#paneGroove:not(.gfull) .gbar #gBpm{grid-area:sl;width:100%;min-width:0}#paneGroove:not(.gfull) .gbar #gUp{grid-area:up}#paneGroove:not(.gfull) .gbar #gTap{grid-area:tap;justify-self:end}
+#paneGroove:not(.gfull) .gbar .trvol{grid-area:vol;margin:0;min-width:0}#paneGroove:not(.gfull) .gbar .trvol input{width:auto;flex:1;min-width:0}
+#paneGroove:not(.gfull) .gbar #gPlay{grid-area:play;justify-self:center}
+#paneGroove:not(.gfull) .gbar .gtitle{grid-area:cr;align-self:start}
+#paneGroove:not(.gfull) .gbar .trrow>.minisw{grid-area:trn;justify-self:start}
+#paneGroove:not(.gfull) .gbar .trrow>.trset,#paneGroove:not(.gfull) .gbar .trrow>.trstat{grid-row:3;grid-column:2/4;justify-self:end}
+#paneGroove:not(.gfull) .gbar .gfsctl{display:none}
+
+/* GrooveTronome, compact: volume without its label, Clear all at the end of the Bars row, tighter spacing */
+#paneGroove:not(.gfull) .gbar .trvol .sp-lab{display:none}#paneGroove:not(.gfull) .gbar .trvol::before{content:"\1F50A";font-size:14px;opacity:.7}
+#paneGroove:not(.gfull) .gbar{grid-template-columns:auto minmax(0,2fr) auto minmax(70px,1fr);row-gap:4px;padding-bottom:8px}
+#paneGroove:not(.gfull) .gbar .tempo .bpmbox{font-size:38px;height:48px}
+#paneGroove:not(.gfull) .gbar #gPlay{width:56px;height:56px}
+#paneGroove:not(.gfull) .gbar .gcredit{font-size:11.5px;margin:0}
+#paneGroove:not(.gfull) .gclr{margin-left:auto}
+#paneGroove:not(.gfull) .gside{gap:8px}
+#paneGroove .gmain{padding-top:0}
+/* computer screens: circle top left as big as the screen's height allows, controls in the right column */
+@media (min-width:900px){
+  #paneGroove:not(.gfull) .gmain{flex-wrap:nowrap;gap:18px}
+  #paneGroove:not(.gfull) .gloopcol{flex:0 1 calc(100vh - 110px);max-width:calc(100vh - 110px);min-width:360px;margin:0}
+  #paneGroove:not(.gfull) .gwrap{max-width:none;padding:12px}
+  #paneGroove:not(.gfull) .gside{flex:1 1 360px;max-width:440px;margin-left:auto}
+}
 </style>
 
 <div class="wrap">
@@ -1094,6 +1124,11 @@ label[for=spRampOn],label[for=mRampOn],#spRampBox,#mRampBox{display:none!importa
   </div>
 
   <div class="pane" id="paneGroove" role="tabpanel" aria-labelledby="tabGroove" hidden>
+    <div class="gmain">
+      <div class="gloopcol"><div class="gwrap" id="gWrap"><button type="button" class="gfsbtn" id="gFull" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button><svg id="gSvg" role="group" aria-label="Groove circle: each ring is an instrument; tap a slot for a hit, again for an accent, again to clear"></svg><div class="glabels" id="gLabels" aria-hidden="true"></div><div class="gpop" id="gPop" role="dialog" aria-label="Bass note" hidden></div></div>
+      <div class="gstruct" id="gStruct" hidden></div></div>
+      <div class="gside">
+        <div class="gbar" id="gBar">
     <div class="gtop">
       <div class="gtitle"><h2>GrooveTronome</h2><p class="gcredit">Thanks to the work of <a href="https://www.ethanhein.com/" target="_blank" rel="noopener">Dr. Ethan Hein</a></p><span class="gpos" id="gPos" aria-live="off"></span></div>
       <div class="tempo"><span class="note">♩</span><span class="eq">=</span><input id="gBpmOut" class="bpmbox" type="text" inputmode="numeric" maxlength="3" value="100" aria-label="Tempo — tap to type"></div>
@@ -1101,12 +1136,8 @@ label[for=spRampOn],label[for=mRampOn],#spRampBox,#mRampBox{display:none!importa
       <span class="gfsctl"><button type="button" class="chip" id="gCtlBtn" aria-pressed="false">☰ Controls</button><button type="button" class="chip" id="gExitFull">✕ Exit full screen</button></span>
     </div>
     <div class="gtctl"><button class="step" id="gDown" aria-label="Slower">−</button><input class="slider" id="gBpm" type="range" min="10" max="400" value="100" aria-label="Tempo"><button class="step" id="gUp" aria-label="Faster">+</button><button class="chip" id="gTap">Tap</button></div>
-    <div class="gmain">
-      <div class="gloopcol"><div class="gwrap" id="gWrap"><button type="button" class="gfsbtn" id="gFull" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button><svg id="gSvg" role="group" aria-label="Groove circle: each ring is an instrument; tap a slot for a hit, again for an accent, again to clear"></svg><div class="glabels" id="gLabels" aria-hidden="true"></div><div class="gpop" id="gPop" role="dialog" aria-label="Bass note" hidden></div></div>
-      <div class="gstruct" id="gStruct" hidden></div></div>
-      <div class="gside">
-        <div class="grow2"><button class="chip" id="gClear" title="Empty every ring (keeps the instruments, meter and tempo)">Clear all</button><span class="wnote" id="gClearNote"></span></div>
-        <div class="grow2"><span class="glbl">Bars</span><button class="step" id="gBarsDown" aria-label="Fewer bars">−</button><b class="gn" id="gBarsN">1</b><button class="step" id="gBarsUp" aria-label="More bars">+</button></div>
+        </div>
+        <div class="grow2"><span class="glbl">Bars</span><button class="step" id="gBarsDown" aria-label="Fewer bars">−</button><b class="gn" id="gBarsN">1</b><button class="step" id="gBarsUp" aria-label="More bars">+</button><button class="chip gclr" id="gClear" title="Empty every ring (keeps the instruments, meter and tempo)">Clear all</button><span class="wnote" id="gClearNote"></span></div>
         <div class="gmenus"><button class="chip" id="gGrooves" aria-expanded="false">Grooves</button><button class="chip" id="gLoadSong" aria-expanded="false">Songs</button><button class="chip" id="gIntl" aria-expanded="false">International</button></div>
         <div class="gload" id="gGroovesBox" hidden>
           <label class="wf"><span>Groove</span><select id="gPreset"></select></label>
@@ -5563,7 +5594,7 @@ function gBandPath(u0, u1, rho0, rho1){
 }
 function gGeom(){
   const g = G(), size = 1000, R = 440, Rin = Math.max(110, R * 0.26), k = Math.max(1, g.rings.length), w = (R - Rin) / k;
-  const px = Math.min($('gWrap').clientWidth || 360, $('paneGroove').classList.contains('gfull') ? 2000 : 620) / size;   // screen pixels per SVG unit
+  const px = Math.min($('gWrap').clientWidth || 360, $('paneGroove').classList.contains('gfull') ? 2000 : 1000) / size;   // screen pixels per SVG unit
   return {size, R, Rin, w, px};
 }
 // can this ring show this many slots? keeps each slot at least ~9 screen pixels long
@@ -5904,7 +5935,7 @@ $('gLoadInst').onchange = gLoadPaint;
    empty middle) slides the rest in */
 function gSetFull(on){
   const pane = $('paneGroove'); if (pane.classList.contains('gfull') === on) return;
-  pane.classList.toggle('gfull', on); pane.classList.remove('gctl'); document.body.classList.toggle('gfull-on', on);
+  pane.classList.toggle('gfull', on); pane.classList.remove('gctl'); if (on) pane.insertBefore($('gBar'), pane.querySelector('.gmain')); else pane.querySelector('.gside').prepend($('gBar')); document.body.classList.toggle('gfull-on', on);
   $('gFull').setAttribute('aria-pressed', on); $('gCtlBtn').setAttribute('aria-pressed', false);
   try { if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch(e){}
