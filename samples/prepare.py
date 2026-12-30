@@ -32,8 +32,9 @@ MAP = {
   'kit_hat':     ('B', ('hihat_14/tc', {'cl': 1, 'oh': 0.4}, 0.7, 1), 0.25),
   'kit_openhat': ('B', ('hihat_14/open', {'cl': 1, 'oh': 0.4}, 0.7, 1), 0.8),
   'kit_pedal':   ('B', ('hihat_14/chik', {'cl': 1, 'oh': 0.4}, 0.75, 1), 0.2),
-  'kit_ride':    ('B', ('ride_22/rd', {'cl': 1, 'oh': 0.5}, 0.7, 1), 2.5),
-  'kit_ride2':   ('B', ('ride_22/rd', {'cl': 1, 'oh': 0.5}, 0.7, 2), 2.5),
+  # ride: mostly the overheads, so it rings and washes like a real ride (Paul, Dec 17: the close mic sounded choked)
+  'kit_ride':    ('B', ('ride_22/rd', {'cl': 0.45, 'oh': 1}, 0.7, 1), 6.0),
+  'kit_ride2':   ('B', ('ride_22/rd', {'cl': 0.45, 'oh': 1}, 0.7, 2), 6.0),
   'kit_crash':   ('B', ('crash_17/cr', {'cl': 1, 'oh': 0.5}, 0.7, 1), 2.6),
   'tom_h':       ('B', ('tom_14/center', {'cl': 1, 'oh': 0.4}, 0.7, 1), 0.8),
   'tom_l':       ('B', ('tom_18/center', {'cl': 1, 'oh': 0.4}, 0.7, 1), 0.9),
@@ -128,10 +129,10 @@ for name, (lib, rel, mx) in MAP.items():
     x = x[i0:]
     # where it has died away: the smoothed envelope stays below -50 dB of the peak
     env = np.convolve(np.abs(x), np.ones(160) / 160, mode='same')
-    quiet = np.where(env > pk * 10 ** (-50 / 20))[0]
+    quiet = np.where(env > pk * 10 ** ((-65 if name.startswith('kit_ride') else -50) / 20))[0]   # rides keep their long wash
     end = min(len(x), int(mx * SR), (quiet[-1] + SR // 100) if len(quiet) else len(x))
     x = x[:end].copy()
-    fo = min(len(x) // 3, int(0.03 * SR)); x[-fo:] *= np.linspace(1, 0, fo) ** 2
+    fo = min(len(x) // 3, int((1.5 if name.startswith('kit_ride') else 0.03) * SR)); x[-fo:] *= np.linspace(1, 0, fo) ** 2   # rides fade over their last 1.5 s
     x *= 0.5 / np.abs(x).max()
     with wave.open(os.path.join(OUT, FILE.get(name, name) + '.wav'), 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())

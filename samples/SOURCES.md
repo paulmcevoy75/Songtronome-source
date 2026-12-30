@@ -30,8 +30,8 @@ All other sounds are synthesized in code (`WSYN` and the drum recipes in `web/So
 | `kit_hat` | Big Rusty Drums | Samples/hihat_14/tc (tight closed), about 70% velocity |
 | `kit_openhat` | Big Rusty Drums | Samples/hihat_14/open, about 70% velocity |
 | `kit_pedal` | Big Rusty Drums | Samples/hihat_14/chik (foot), about 70% velocity |
-| `kit_ride` | Big Rusty Drums | Samples/ride_22/rd rr1, about 70% velocity |
-| `kit_ride2` | Big Rusty Drums | Samples/ride_22/rd rr2, about 70% velocity |
+| `kit_ride` | Big Rusty Drums | Samples/ride_22/rd rr1 (overheads + some close mic, 6 s), about 70% velocity |
+| `kit_ride2` | Big Rusty Drums | Samples/ride_22/rd rr2 (overheads + some close mic, 6 s), about 70% velocity |
 | `kit_crash` | Big Rusty Drums | Samples/crash_17/cr, about 70% velocity |
 | `tom_h` | Big Rusty Drums | Samples/tom_14/center, about 70% velocity |
 | `tom_l` | Big Rusty Drums | Samples/tom_18/center, about 70% velocity |

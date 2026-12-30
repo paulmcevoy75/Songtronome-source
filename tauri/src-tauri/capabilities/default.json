@@ -7,6 +7,7 @@
     "core:default",
     "dialog:default",
     "dialog:allow-save",
+    "opener:default",
     "fs:default",
     "fs:allow-write-file",
     "fs:allow-write-text-file",
